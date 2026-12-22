@@ -231,8 +231,9 @@ Object.assign(S,LS.get('prefs',{}));
 const prefs=()=>LS.set('prefs',{cnt:S.cnt,which:S.which,topic:S.topic,now:S.now});
 const valid=r=>r&&r.ids?.length&&r.ids.every(byId);
 if(!valid(S.run))S.run=null;
-const WH={all:'Все вопросы',weak:'Ещё не выучил',bad:'С ошибкой в прошлый раз',often:'Попадались 2 раза и чаще',top:'Частые: 4 раза и чаще'};
-const pick=(w=S.which,t=S.topic)=>Q.filter(x=>(!t||x.t===t)&&(w==='all'||(w==='weak'&&!((ST[x.id]||0)>1))||(w==='bad'&&ST[x.id]<0)||(w==='often'&&x.n>1)||(w==='top'&&x.n>3)));
+const TOP=5; // с какого числа повторов вопрос считается частым
+const WH={all:'Все вопросы',weak:'Ещё не выучил',bad:'С ошибкой в прошлый раз',often:'Попадались 2 раза и чаще',top:`Частые: ${pl(TOP,'раз','раза','раз')} и чаще`};
+const pick=(w=S.which,t=S.topic)=>Q.filter(x=>(!t||x.t===t)&&(w==='all'||(w==='weak'&&!((ST[x.id]||0)>1))||(w==='bad'&&ST[x.id]<0)||(w==='often'&&x.n>1)||(w==='top'&&x.n>=TOP)));
 function options(q){
   const w=shuffle(q.w||[]).slice(0,3),has=s=>[q.a,...w].some(y=>norm(y)===norm(s)||sim(y,s)>.7);
   for(const pool of [Q.filter(x=>x.t===q.t),Q]){
@@ -298,7 +299,7 @@ const li=x=>`<div class="li"><h3>${esc(x.q)}</h3><p class="a">${esc(x.a)}</p>${x
 function vTop(){
   const l=pick('top','').sort((a,b)=>b.n-a.n),k=[...new Set(l.map(x=>x.n))],ok=l.filter(x=>cls(x.id)==='d').length;
   const all=Q.reduce((n,x)=>n+(+x.n||1),0),T=TOPICS.map((t,i)=>[t,i,Q.filter(x=>x.t===t).reduce((n,x)=>n+(+x.n||1),0)]).sort((a,b)=>b[2]-a[2]);
-  return `<div class="page"><h2>Частые вопросы</h2><p style="margin:10px 0 16px">${qs(l.length)}, которые попадались в тестах 4 раза и чаще. Выучено: ${ok} из ${l.length}.</p><div class="row"><button class="btn" data-a="toptest">Решать тест</button><button class="btn o" data-a="topcards">Карточки</button></div>
+  return `<div class="page"><h2>Частые вопросы</h2><p style="margin:10px 0 16px">${qs(l.length)}, которые попадались в тестах ${pl(TOP,'раз','раза','раз')} и чаще. Выучено: ${ok} из ${l.length}.</p><div class="row"><button class="btn" data-a="toptest">Решать тест</button><button class="btn o" data-a="topcards">Карточки</button></div>
 <h3 class="th">Какие темы попадаются чаще</h3><p class="mut sm" style="margin-bottom:10px">Во всех присланных тестах попалось ${qs(all)}, если считать с повторами. Здесь видно, сколько из них пришлось на каждую тему. Нажми на тему, чтобы решать только её.</p>
 ${T.map(([t,i,n])=>`<button class="tb" data-a="topic" data-v="${i}"><b>${esc(t)}</b><span>${pl(n,'раз','раза','раз')}, ${Math.round(n/all*100)} %</span><i style="width:${(n/T[0][2]*100).toFixed(1)}%"></i></button>`).join('')}
 <h3 class="th" style="margin-top:40px">Какие вопросы попадаются чаще</h3>
