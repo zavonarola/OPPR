@@ -52,7 +52,7 @@ nav .wrap{display:flex;gap:2px;max-width:none}nav a:first-child{margin-left:calc
 .big{font-size:clamp(64px,16vw,120px);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--pen);font-variant-numeric:tabular-nums}
 .card{display:grid;align-content:center;min-height:min(420px,56vh);padding:26px 22px;border:1.5px solid var(--line);border-radius:16px;background:var(--soft)}.card .q{margin:0}.card .an{margin-top:20px;padding-top:20px;border-top:2px solid var(--bad);font-size:clamp(18px,2.5vw,21px);font-weight:600}.card .an+p{margin-top:10px}
 .li{padding:16px 0;border-top:1px solid var(--line)}.li h3{font-size:17px;line-height:1.35;font-weight:650}.li .a{margin-top:6px;color:var(--ok);font-weight:600}.li .e{margin-top:4px;color:var(--mut);font-size:15px}.li .m{margin-top:4px;font-size:14px;color:var(--mut)}.lnk{min-height:44px;padding:0;border:0;background:none;color:var(--pen);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.th{margin:30px 0 8px;font-size:22px}
+.th{margin:30px 0 8px;font-size:22px}.tb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;width:100%;min-height:44px;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}.tb b{font-weight:600}.tb:hover b{color:var(--pen);text-decoration:underline;text-underline-offset:3px}.tb span{color:var(--mut);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.tb i{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:var(--pen)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -285,8 +285,12 @@ function lItems(){
 const li=x=>`<div class="li"><h3>${esc(x.q)}</h3><p class="a">${esc(x.a)}</p>${x.e?`<p class="e">${esc(x.e)}</p>`:''}<p class="m">Попадался ${pl(+x.n||1,'раз','раза','раз')}${x.r?', варианты как в тесте':''}</p></div>`;
 function vTop(){
   const l=pick('top','').sort((a,b)=>b.n-a.n),k=[...new Set(l.map(x=>x.n))],ok=l.filter(x=>cls(x.id)==='d').length;
+  const all=Q.reduce((n,x)=>n+(+x.n||1),0),T=TOPICS.map((t,i)=>[t,i,Q.filter(x=>x.t===t).reduce((n,x)=>n+(+x.n||1),0)]).sort((a,b)=>b[2]-a[2]);
   return `<div class="page"><h2>Частые вопросы</h2><p style="margin:10px 0 16px">${qs(l.length)}, которые попадались в тестах 4 раза и чаще. Выучено: ${ok} из ${l.length}.</p><div class="row"><button class="btn" data-a="toptest">Решать тест</button><button class="btn o" data-a="topcards">Карточки</button></div>
-${k.map(n=>`<h3 class="th">${pl(n,'раз','раза','раз')}</h3>${l.filter(x=>x.n===n).map(x=>`<div class="li"><h3>${esc(x.q)}</h3><p class="a">${esc(x.a)}</p>${x.e?`<p class="e">${esc(x.e)}</p>`:''}<p class="m">${esc(x.t)}</p></div>`).join('')}`).join('')}</div>`;
+<h3 class="th">Какие темы попадаются чаще</h3><p class="mut sm" style="margin-bottom:10px">Сложены все вопросы темы, всего ${pl(all,'показ','показа','показов')} в тестах. Нажми на тему, чтобы решать только её.</p>
+${T.map(([t,i,n])=>`<button class="tb" data-a="topic" data-v="${i}"><b>${esc(t)}</b><span>${pl(n,'раз','раза','раз')}, ${Math.round(n/all*100)} %</span><i style="width:${(n/T[0][2]*100).toFixed(1)}%"></i></button>`).join('')}
+<h3 class="th" style="margin-top:40px">Какие вопросы попадаются чаще</h3>
+${k.map(n=>`<h4 class="th" style="font-size:18px;margin-top:20px;color:var(--pen)">${pl(n,'раз','раза','раз')}</h4>${l.filter(x=>x.n===n).map(x=>`<div class="li"><h3>${esc(x.q)}</h3><p class="a">${esc(x.a)}</p>${x.e?`<p class="e">${esc(x.e)}</p>`:''}<p class="m">${esc(x.t)}</p></div>`).join('')}`).join('')}</div>`;
 }
 const TABS=[['test','Тест'],['cards','Карточки'],['top','Частые'],['list','Вопросы']];
 let homeForced=true;
