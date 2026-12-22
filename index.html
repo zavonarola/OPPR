@@ -287,7 +287,7 @@ function vTop(){
   const l=pick('top','').sort((a,b)=>b.n-a.n),k=[...new Set(l.map(x=>x.n))],ok=l.filter(x=>cls(x.id)==='d').length;
   const all=Q.reduce((n,x)=>n+(+x.n||1),0),T=TOPICS.map((t,i)=>[t,i,Q.filter(x=>x.t===t).reduce((n,x)=>n+(+x.n||1),0)]).sort((a,b)=>b[2]-a[2]);
   return `<div class="page"><h2>Частые вопросы</h2><p style="margin:10px 0 16px">${qs(l.length)}, которые попадались в тестах 4 раза и чаще. Выучено: ${ok} из ${l.length}.</p><div class="row"><button class="btn" data-a="toptest">Решать тест</button><button class="btn o" data-a="topcards">Карточки</button></div>
-<h3 class="th">Какие темы попадаются чаще</h3><p class="mut sm" style="margin-bottom:10px">Сложены все вопросы темы, всего ${pl(all,'показ','показа','показов')} в тестах. Нажми на тему, чтобы решать только её.</p>
+<h3 class="th">Какие темы попадаются чаще</h3><p class="mut sm" style="margin-bottom:10px">Во всех присланных тестах попалось ${qs(all)}, если считать с повторами. Здесь видно, сколько из них пришлось на каждую тему. Нажми на тему, чтобы решать только её.</p>
 ${T.map(([t,i,n])=>`<button class="tb" data-a="topic" data-v="${i}"><b>${esc(t)}</b><span>${pl(n,'раз','раза','раз')}, ${Math.round(n/all*100)} %</span><i style="width:${(n/T[0][2]*100).toFixed(1)}%"></i></button>`).join('')}
 <h3 class="th" style="margin-top:40px">Какие вопросы попадаются чаще</h3>
 ${k.map(n=>`<h4 class="th" style="font-size:18px;margin-top:20px;color:var(--pen)">${pl(n,'раз','раза','раз')}</h4>${l.filter(x=>x.n===n).map(x=>`<div class="li"><h3>${esc(x.q)}</h3><p class="a">${esc(x.a)}</p>${x.e?`<p class="e">${esc(x.e)}</p>`:''}<p class="m">${esc(x.t)}</p></div>`).join('')}`).join('')}</div>`;
